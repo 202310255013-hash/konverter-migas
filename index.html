@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter SI & MIGAS - Mudah & Lengkap</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        
+        /* Converter Section */
+        .converter {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .input-group label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="number"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1.2em;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        
+        /* Unit Selector - MUDAH DIPAHAMI */
+        .unit-selector {
+            position: relative;
+            flex: 1;
+        }
+        .unit-group {
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .unit-group:hover {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        .unit-group.si { border-left: 5px solid #27ae60; }
+        .unit-group.migas { border-left: 5px solid #e74c3c; }
+        .group-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .si-title { color: #27ae60; }
+        .migas-title { color: #e74c3c; }
+        .unit-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .unit-group.active .unit-list {
+            max-height: 200px;
+        }
+        .unit-option {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 2px 0;
+            transition: background 0.2s;
+            font-size: 1em;
+        }
+        .unit-option:hover {
+            background: #ecf0f1;
+        }
+        .unit-option.si { color: #27ae60; }
+        .unit-option.migas { color: #e74c3c; }
+        .unit-option.selected {
+            background: #3498db !important;
+            color: white;
+        }
+        
+        .swap-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+        }
+        .swap-btn:hover { transform: rotate(180deg) scale(1.1); }
+        
+        .result {
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+        .result-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .result-unit {
+            font-size: 1.3em;
+            color: #7f8c8d;
+        }
+        
+        /* Formulas */
+        .formulas {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        .formula-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .formula-content { display: none; }
+        .formula-content.active { display: block; }
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .formula-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        .formula-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .formula-eq {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-family: monospace;
+            color: #e74c3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .converter { grid-template-columns: 1fr; padding: 20px; }
+            .input-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Konverter SI & MIGAS</h1>
+            <p>Pilih satuan dengan MUDAH - SI (🟢) vs MIGAS (🔴)</p>
+        </div>
+
+        <div class="converter">
+            <div class="input-group">
+                <label>Dari:</label>
+                <div class="input-container">
+                    <input type="number" id="inputValue" value="1" step="any">
+                    <div class="unit-selector" id="fromSelector"></div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Ke:</label>
+                <div class="input-container">
+                    <div class="unit-selector" id="toSelector"></div>
+                    <button class="swap-btn" onclick="swapUnits()">↔</button>
+                </div>
+            </div>
+
+            <div class="result" id="result">
+                <div class="result-value" id="resultValue">0</div>
+                <div class="result-unit" id="resultUnit">-</div>
+            </div>
+        </div>
+
+        <div class="formulas">
+            <div class="formula-tabs" id="formulaTabs"></div>
+            <div id="formulaContents"></div>
+        </div>
+    </div>
+
+    <script>
+        // DATA SATUAN - TERGOLONG JELAS SI vs MIGAS
+        const unitsData = {
+            length: {
+                si: {
+                    'km': 0.001, 'm': 1, 'dm': 0.1, 'cm': 0.01, 
+                    'mm': 0.001, 'µm': 0.000001
+                },
+                migas: {
+                    'mile': 1609.34, 'yd': 0.9144, 'ft': 0.3048, 'in': 0.0254
+                }
+            },
+            area: {
+                si: {
+                    'km²': 0.000001, 'm²': 1, 'dm²': 0.01, 
+                    'cm²': 0.0001, 'mm²': 0.000001, 'ha': 10000
+                },
+                migas: {
+                    'acre': 4046.86, 'ft²': 0.092903
+                }
+            },
+            volume: {
+                si: {
+                    'm³': 1, 'dm³': 0.001, 'L': 0.001, 'ml': 0.000001
+                },
+                migas: {
+                    'bbl': 0.158987, 'gal': 0.00378541, 'ft³': 0.0283168
+                }
+            },
+            mass: {
+                si: {
+                    'tonne': 0.001, 'kg': 1, 'g': 1000, 'mg': 1000000
+                },
+                migas: {
+                    'lb': 0.453592, 'oz': 28.3495, 'ton': 0.907185
+                }
+            },
+            pressure: {
+                si: {
+                    'Pa': 1, 'kPa': 1000, 'bar': 100000, 'MPa': 1000000
+                },
+                migas: {
+                    'psi': 6894.76, 'atm': 101325
+                }
+            },
+            flow: {
+                si: {
+                    'm³/day': 1, 'm³/hour': 24, 'L/min': 1440
+                },
+                migas: {
+                    'bbl/day': 0.158987, 'MMscf/day': 28.3168
+                }
+            },
+            energy: {
+                si: {
+                    'J': 1, 'kJ': 1000, 'MJ': 1000000, 
+                    'GJ': 1000000000, 'kWh': 3600000
+                },
+                migas: {
+                    'BTU': 1055.06
+                }
+            }
+        };
+
+        let currentFromUnit = 'm';
+        let currentToUnit = 'ft';
+
+        // Inisialisasi
+        function init() {
+            createUnitSelectors();
+            createFormulaTabs();
+            updateResult();
+        }
+
+        // Buat unit selector MUDAH
+        function createUnitSelectors() {
+            ['fromSelector', 'toSelector'].forEach(id => {
+                const container = document.getElementById(id);
+                container.innerHTML = '';
+
+                Object.keys(unitsData).forEach(category => {
+                    const categoryData = unitsData[category];
+                    
+                    // Group SI
+                    if (Object.keys(categoryData.si).length > 0) {
+                        const siGroup = document.createElement('div');
+                        siGroup.className = 'unit-group si';
+                        siGroup.onclick = () => toggleGroup(siGroup);
+                        siGroup.innerHTML = `
+                            <div class="group-title si-title">🟢 SI: ${category}</div>
+                            <div class="unit-list"></div>
+                        `;
+                        container.appendChild(siGroup);
+                        
+                        const siList = siGroup.querySelector('.unit-list');
+                        Object.keys(categoryData.si).forEach(unit => {
+                            const option = createUnitOption(unit, 'si');
+                            siList.appendChild(option);
+                        });
+                    }
+                    
+                    // Group MIGAS
+                    if (Object.keys(categoryData.migas).length > 0) {
+                        const migasGroup = document.createElement('div');
+                        migasGroup.className = 'unit-group migas';
+                        migasGroup.onclick = () => toggleGroup(migasGroup);
+                        migasGroup.innerHTML = `
+                            <div class="group-title migas-title">🔴 MIGAS: ${category}</div>
+                            <div class="unit-list"></div>
+                        `;
+                        container.appendChild(migasGroup);
+                        
+                        const migasList = migasGroup.querySelector('.unit-list');
+                        Object.keys(categoryData.migas).forEach(unit => {
+                            const option = createUnitOption(unit, 'migas');
+                            migasList.appendChild(option);
+                        });
+                    }
+                });
+            });
+        }
+
+        function createUnitOption(unit, type) {
+            const option = document.createElement('div');
+            option.className = `unit-option ${type}`;
+            option.textContent = unit;
+            option.onclick = (e) => {
+                e.stopPropagation();
+                selectUnit(option, unit);
+            };
+            return option;
+        }
+
+        function toggleGroup(group) {
+            group.classList.toggle('active');
+        }
+
+        function selectUnit(option, unit) {
+            // Hapus selected sebelumnya
+            document.querySelectorAll('.unit-option').forEach(opt => 
+                opt.classList.remove('selected')
+            );
+            
+            // Pilih yang baru
+            option.classList.add('selected');
+            
+            // Update current unit
+            if (option.closest('#fromSelector')) {
+                currentFromUnit = unit;
+            } else {
+                currentToUnit = unit;
+            }
+            
+            updateResult();
+        }
+
+        // Swap units
+        function swapUnits() {
+            const temp = currentFromUnit;
+            currentFromUnit = currentToUnit;
+            currentToUnit = temp;
+            updateSelectors();
+            updateResult();
+        }
+
+        function updateSelectors() {
+            document.querySelectorAll('.unit-option').forEach(option => {
+                const unit = option.textContent;
+                option.classList.toggle('selected', 
+                    (option.closest('#fromSelector') && unit === currentFromUnit) ||
+                    (option.closest('#toSelector') && unit === currentToUnit)
+                );
+            });
+        }
+
+        // Update result
+        function updateResult() {
+            const value = parseFloat(document.getElementById('inputValue').value) || 0;
+            const fromFactor = getFactor(currentFromUnit);
+            const toFactor = getFactor(currentToUnit);
+            
+            const result = value * fromFactor / toFactor;
+            
+            document.getElementById('resultValue').textContent = formatNumber(result);
+            document.getElementById('resultUnit').textContent = currentToUnit;
+        }
+
+        function getFactor(unit) {
+            for (let category in unitsData) {
+                for (let type in unitsData[category]) {
+                    if (unit in unitsData[category][type]) {
+                        return unitsData[category][type][unit];
+                    }
+                }
+            }
+            return 1;
+        }
+
+        // Formula tabs (sama seperti sebelumnya)
+        function createFormulaTabs() {
+            const tabsContainer = document.getElementById('formulaTabs');
+            const contentsContainer = document.getElementById('formulaContents');
+            
+            Object.keys(unitsData).forEach((key, index) => {
+                const data = unitsData[key];
+                
+                // Tab
+                const tab = document.createElement('button');
+                tab.className = 'tab-btn' + (index === 0 ? ' active' : '');
+                tab.textContent = key;
+                tab.onclick = () => showTab('tab-' + key);
+                tabsContainer.appendChild(tab);
+                
+                // Content
+                const content = document.createElement('div');
+                content.id = 'tab-' + key;
+                content.className = 'formula-content' + (index === 0 ? ' active' : '');
+                content.innerHTML = `<div class="formula-grid"></div>`;
+                contentsContainer.appendChild(content);
+                
+                const grid = content.querySelector('.formula-grid');
+                
+                // SI formulas
+                Object.keys(data.si).forEach(unit => {
+                    const factor = data.si[unit];
+                    grid.appendChild(createFormulaCard(unit, factor, 'SI', '🟢'));
+                });
+                
+                // MIGAS formulas
+                Object.keys(data.migas).forEach(unit => {
+                    const factor = data.migas[unit];
+                    grid.appendChild(createFormulaCard(unit, factor, 'MIGAS', '🔴'));
+                });
+            });
+        }
+
+        function createFormulaCard(unit, factor, type, emoji) {
+            const card = document.createElement('div');
+            card.className = 'formula-card';
+            card.innerHTML = `
+                <div class="formula-title">${emoji} ${unit} <small>(${type})</small></div>
+                <div class="formula-eq">
+                    1 ${unit} = ${formatNumber(1/factor, 6)} m<br>
+                    1 m = ${formatNumber(factor, 6)} ${unit}
+                </div>
+            `;
+            return card;
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.formula-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function formatNumber(num, decimals = 6) {
+            if (Math.abs(num) < 0.0001 || Math.abs(num) > 1000000) {
+                return num.toExponential(2);
+            }
+            return parseFloat(num).toLocaleString('id-ID', {
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Event listeners
+        document.getElementById('inputValue').addEventListener('input', updateResult);
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
